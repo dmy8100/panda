@@ -130,8 +130,8 @@ void can_clear(can_ring *q) {
 // Panda:       Bus 0=CAN1   Bus 1=CAN2   Bus 2=CAN3
 bus_config_t bus_config[PANDA_CAN_CNT] = {
   { .bus_lookup = 0U, .can_num_lookup = 0U, .forwarding_bus = -1, .can_speed = 5000U, .can_data_speed = 20000U, .canfd_auto = false, .canfd_enabled = false, .brs_enabled = false, .canfd_non_iso = false },
-  { .bus_lookup = 1U, .can_num_lookup = 1U, .forwarding_bus = -1, .can_speed = 5000U, .can_data_speed = 20000U, .canfd_auto = false, .canfd_enabled = false, .brs_enabled = false, .canfd_non_iso = false },
   { .bus_lookup = 2U, .can_num_lookup = 2U, .forwarding_bus = -1, .can_speed = 5000U, .can_data_speed = 20000U, .canfd_auto = false, .canfd_enabled = false, .brs_enabled = false, .canfd_non_iso = false },
+  { .bus_lookup = 1U, .can_num_lookup = 1U, .forwarding_bus = -1, .can_speed = 5000U, .can_data_speed = 20000U, .canfd_auto = false, .canfd_enabled = false, .brs_enabled = false, .canfd_non_iso = false },
 };
 
 void can_init_all(void) {
@@ -143,10 +143,10 @@ void can_init_all(void) {
 }
 
 void can_set_orientation(bool flipped) {
-  bus_config[0].bus_lookup = flipped ? 2U : 0U;
-  bus_config[0].can_num_lookup = flipped ? 2U : 0U;
-  bus_config[2].bus_lookup = flipped ? 0U : 2U;
-  bus_config[2].can_num_lookup = flipped ? 0U : 2U;
+  bus_config[0].bus_lookup = flipped ? 1U : 0U;
+  bus_config[0].can_num_lookup = flipped ? 1U : 0U;
+  bus_config[2].bus_lookup = flipped ? 0U : 1U;
+  bus_config[2].can_num_lookup = flipped ? 0U : 1U;
 }
 
 #ifdef PANDA_JUNGLE
@@ -202,12 +202,11 @@ void ignition_can_hook(CANPacket_t *msg) {
     }
   }
 
-  // TODO: this is too loose, Teslas have 0x222
   // body v2 exception
-  // if (((msg->bus == 0U) || (msg->bus == 2U)) && (msg->addr == 0x222U)) {
-  //   ignition_can = true;
-  //   ignition_can_cnt = 0U;
-  // }
+  if (((msg->bus == 0U) || (msg->bus == 2U)) && (msg->addr == 0x222U)) {
+    ignition_can = true;
+    ignition_can_cnt = 0U;
+  }
 }
 
 bool can_tx_check_min_slots_free(uint32_t min) {
